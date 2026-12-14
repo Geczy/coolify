@@ -85,7 +85,7 @@ function format_docker_envs_to_json($rawOutput)
 
             return [$env[0] => $env[1]];
         });
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return collect([]);
     }
 }
@@ -512,7 +512,7 @@ function fqdnLabelsForTraefik(string $uuid, Collection $domains, bool $is_force_
                     }
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             continue;
         }
     }
@@ -703,7 +703,7 @@ function validateComposeFile(string $compose, int $server_id): string|Throwable
         ray($output);
 
         return 'OK';
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         ray($e);
 
         return $e->getMessage();

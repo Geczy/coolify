@@ -10,6 +10,7 @@ use App\Models\StandaloneMongodb;
 use App\Models\StandaloneMysql;
 use App\Models\StandalonePostgresql;
 use App\Models\StandaloneRedis;
+use Illuminate\Support\Str;
 use Visus\Cuid2\Cuid2;
 
 function generate_database_name(string $type): string
@@ -29,7 +30,7 @@ function create_standalone_postgresql($environment_id, $destination_uuid): Stand
 
     return StandalonePostgresql::create([
         'name' => generate_database_name('postgresql'),
-        'postgres_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'postgres_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -45,7 +46,7 @@ function create_standalone_redis($environment_id, $destination_uuid): Standalone
 
     return StandaloneRedis::create([
         'name' => generate_database_name('redis'),
-        'redis_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'redis_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -61,7 +62,7 @@ function create_standalone_mongodb($environment_id, $destination_uuid): Standalo
 
     return StandaloneMongodb::create([
         'name' => generate_database_name('mongodb'),
-        'mongo_initdb_root_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'mongo_initdb_root_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -76,8 +77,8 @@ function create_standalone_mysql($environment_id, $destination_uuid): Standalone
 
     return StandaloneMysql::create([
         'name' => generate_database_name('mysql'),
-        'mysql_root_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
-        'mysql_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'mysql_root_password' => Str::password(length: 64, symbols: false),
+        'mysql_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -92,8 +93,8 @@ function create_standalone_mariadb($environment_id, $destination_uuid): Standalo
 
     return StandaloneMariadb::create([
         'name' => generate_database_name('mariadb'),
-        'mariadb_root_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
-        'mariadb_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'mariadb_root_password' => Str::password(length: 64, symbols: false),
+        'mariadb_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -108,7 +109,7 @@ function create_standalone_keydb($environment_id, $destination_uuid): Standalone
 
     return StandaloneKeydb::create([
         'name' => generate_database_name('keydb'),
-        'keydb_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'keydb_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -124,7 +125,7 @@ function create_standalone_dragonfly($environment_id, $destination_uuid): Standa
 
     return StandaloneDragonfly::create([
         'name' => generate_database_name('dragonfly'),
-        'dragonfly_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'dragonfly_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),
@@ -139,7 +140,7 @@ function create_standalone_clickhouse($environment_id, $destination_uuid): Stand
 
     return StandaloneClickhouse::create([
         'name' => generate_database_name('clickhouse'),
-        'clickhouse_admin_password' => \Illuminate\Support\Str::password(length: 64, symbols: false),
+        'clickhouse_admin_password' => Str::password(length: 64, symbols: false),
         'environment_id' => $environment_id,
         'destination_id' => $destination->id,
         'destination_type' => $destination->getMorphClass(),

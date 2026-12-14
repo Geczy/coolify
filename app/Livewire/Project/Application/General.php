@@ -7,6 +7,7 @@ use App\Models\LocalFileVolume;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Component;
+use Livewire\Features\SupportEvents\Event;
 use Visus\Cuid2\Cuid2;
 
 class General extends Component
@@ -367,7 +368,7 @@ class General extends Component
 
             if ($this->application->build_pack === 'dockercompose' && $this->initialDockerComposeLocation !== $this->application->docker_compose_location) {
                 $compose_return = $this->loadComposeFile();
-                if ($compose_return instanceof \Livewire\Features\SupportEvents\Event) {
+                if ($compose_return instanceof Event) {
                     return;
                 }
             }

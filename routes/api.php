@@ -46,9 +46,9 @@ Route::group([
     Route::get('/team/{id}', [Team::class, 'team_by_id']);
     Route::get('/team/{id}/members', [Team::class, 'members_by_id']);
 
-    //Route::get('/projects', [Project::class, 'projects']);
-    //Route::get('/project/{uuid}', [Project::class, 'project_by_uuid']);
-    //Route::get('/project/{uuid}/{environment_name}', [Project::class, 'environment_details']);
+    // Route::get('/projects', [Project::class, 'projects']);
+    // Route::get('/project/{uuid}', [Project::class, 'project_by_uuid']);
+    // Route::get('/project/{uuid}/{environment_name}', [Project::class, 'environment_details']);
 });
 
 Route::get('/{any}', function () {

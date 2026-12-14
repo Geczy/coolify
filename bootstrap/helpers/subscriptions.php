@@ -2,6 +2,7 @@
 
 use App\Models\Team;
 use Illuminate\Support\Carbon;
+use Stripe\BillingPortal\Session;
 use Stripe\Stripe;
 
 function getSubscriptionLink($type)
@@ -118,7 +119,7 @@ function getStripeCustomerPortalSession(Team $team)
     if (! $stripe_customer_id) {
         return null;
     }
-    $session = \Stripe\BillingPortal\Session::create([
+    $session = Session::create([
         'customer' => $stripe_customer_id,
         'return_url' => $return_url,
     ]);

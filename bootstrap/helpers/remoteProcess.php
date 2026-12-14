@@ -39,7 +39,7 @@ function remote_process(
     if (auth()->user()) {
         $teams = auth()->user()->teams->pluck('id');
         if (! $teams->contains($server->team_id) && ! $teams->contains(0)) {
-            throw new \Exception('User is not part of the team that owns this server');
+            throw new Exception('User is not part of the team that owns this server');
         }
     }
 
@@ -62,7 +62,7 @@ function server_ssh_configuration(Server $server)
 {
     $uuid = data_get($server, 'uuid');
     if (is_null($uuid)) {
-        throw new \Exception('Server does not have a uuid');
+        throw new Exception('Server does not have a uuid');
     }
     $private_key_filename = "id.root@{$server->uuid}";
     $location = '/var/www/html/storage/app/ssh/keys/'.$private_key_filename;
@@ -77,7 +77,7 @@ function server_ssh_configuration(Server $server)
 function savePrivateKeyToFs(Server $server)
 {
     if (data_get($server, 'privateKey.private_key') === null) {
-        throw new \Exception("Server {$server->name} does not have a private key");
+        throw new Exception("Server {$server->name} does not have a private key");
     }
     ['location' => $location, 'private_key_filename' => $private_key_filename] = server_ssh_configuration($server);
     Storage::disk('ssh-keys')->makeDirectory('.');
@@ -133,7 +133,7 @@ function instant_scp(string $source, string $dest, Server $server, $throwError =
 function generateSshCommand(Server $server, string $command)
 {
     if ($server->settings->force_disabled) {
-        throw new \RuntimeException('Server is disabled.');
+        throw new RuntimeException('Server is disabled.');
     }
     $user = $server->user;
     $port = $server->port;
@@ -212,9 +212,9 @@ function excludeCertainErrors(string $errorOutput, ?int $exitCode = null)
     }
     if ($ignored) {
         // TODO: Create new exception and disable in sentry
-        throw new \RuntimeException($errorOutput, $exitCode);
+        throw new RuntimeException($errorOutput, $exitCode);
     }
-    throw new \RuntimeException($errorOutput, $exitCode);
+    throw new RuntimeException($errorOutput, $exitCode);
 }
 function decode_remote_command_output(?ApplicationDeploymentQueue $application_deployment_queue = null): Collection
 {
@@ -230,7 +230,7 @@ function decode_remote_command_output(?ApplicationDeploymentQueue $application_d
             associative: true,
             flags: JSON_THROW_ON_ERROR
         );
-    } catch (\JsonException $exception) {
+    } catch (JsonException $exception) {
         return collect([]);
     }
     // ray($decoded );
@@ -283,7 +283,7 @@ function checkRequiredCommands(Server $server)
         }
         try {
             instant_remote_process(["docker run --rm --privileged --net=host --pid=host --ipc=host --volume /:/host busybox chroot /host bash -c 'apt update && apt install -y {$command}'"], $server);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             ray('could not install '.$command);
             ray($e);
             break;

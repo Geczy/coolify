@@ -47,10 +47,14 @@ use Lcobucci\JWT\Encoding\JoseEncoder;
 use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Token\Builder;
+use Livewire\Component;
+use Nubs\RandomNameGenerator\All;
+use Nubs\RandomNameGenerator\Alliteration;
 use phpseclib3\Crypt\EC;
 use phpseclib3\Crypt\RSA;
 use Poliander\Cron\CronExpression;
 use PurplePixie\PhpDns\DNSQuery;
+use PurplePixie\PhpDns\DNSTypes;
 use Spatie\Url\Url;
 use Symfony\Component\Yaml\Yaml;
 use Visus\Cuid2\Cuid2;
@@ -118,7 +122,7 @@ function refreshSession(?Team $team = null): void
     });
     session(['currentTeam' => $team]);
 }
-function handleError(?Throwable $error = null, ?Livewire\Component $livewire = null, ?string $customErrorMessage = null)
+function handleError(?Throwable $error = null, ?Component $livewire = null, ?string $customErrorMessage = null)
 {
     ray($error);
     if ($error instanceof TooManyRequestsException) {
@@ -162,8 +166,8 @@ function get_latest_sentinel_version(): string
         $versions = $response->json();
 
         return data_get($versions, 'coolify.sentinel.version');
-    } catch (\Throwable $e) {
-        //throw $e;
+    } catch (Throwable $e) {
+        // throw $e;
         ray($e->getMessage());
 
         return '0.0.0';
@@ -179,8 +183,8 @@ function get_latest_version_of_coolify(): string
         // $response = Http::get('https://cdn.coollabs.io/coolify/versions.json');
         // $versions = $response->json();
         // return data_get($versions, 'coolify.v4.version');
-    } catch (\Throwable $e) {
-        //throw $e;
+    } catch (Throwable $e) {
+        // throw $e;
         ray($e->getMessage());
 
         return '0.0.0';
@@ -189,9 +193,9 @@ function get_latest_version_of_coolify(): string
 
 function generate_random_name(?string $cuid = null): string
 {
-    $generator = new \Nubs\RandomNameGenerator\All(
+    $generator = new All(
         [
-            new \Nubs\RandomNameGenerator\Alliteration(),
+            new Alliteration,
         ]
     );
     if (is_null($cuid)) {
@@ -298,7 +302,7 @@ function getFqdnWithoutPort(string $fqdn)
         $path = $url->getPath();
 
         return "$scheme://$host$path";
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         return $fqdn;
     }
 }
@@ -368,7 +372,7 @@ function send_internal_notification(string $message): void
     try {
         $team = Team::find(0);
         $team?->notify(new GeneralNotification($message));
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         ray($e->getMessage());
     }
 }
@@ -507,7 +511,7 @@ function get_service_templates(bool $force = false): Collection
             $services = $response->json();
 
             return collect($services);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $services = File::get(base_path('templates/service-templates.json'));
 
             return collect(json_decode($services))->sortKeys();
@@ -621,8 +625,8 @@ function getTopLevelNetworks(Service|Application $resource)
         if ($resource->docker_compose_raw) {
             try {
                 $yaml = Yaml::parse($resource->docker_compose_raw);
-            } catch (\Exception $e) {
-                throw new \Exception($e->getMessage());
+            } catch (Exception $e) {
+                throw new Exception($e->getMessage());
             }
             $services = data_get($yaml, 'services');
             $topLevelNetworks = collect(data_get($yaml, 'networks', []));
@@ -673,8 +677,8 @@ function getTopLevelNetworks(Service|Application $resource)
     } elseif ($resource->getMorphClass() === 'App\Models\Application') {
         try {
             $yaml = Yaml::parse($resource->docker_compose_raw);
-        } catch (\Exception $e) {
-            throw new \Exception($e->getMessage());
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage());
         }
         $server = $resource->destination->server;
         $topLevelNetworks = collect(data_get($yaml, 'networks', []));
@@ -726,8 +730,8 @@ function parseDockerComposeFile(Service|Application $resource, bool $isNew = fal
         if ($resource->docker_compose_raw) {
             try {
                 $yaml = Yaml::parse($resource->docker_compose_raw);
-            } catch (\Exception $e) {
-                throw new \Exception($e->getMessage());
+            } catch (Exception $e) {
+                throw new Exception($e->getMessage());
             }
             $allServices = get_service_templates();
             $topLevelVolumes = collect(data_get($yaml, 'volumes', []));
@@ -1353,7 +1357,7 @@ function parseDockerComposeFile(Service|Application $resource, bool $isNew = fal
         }
         try {
             $yaml = Yaml::parse($resource->docker_compose_raw);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return;
         }
         $server = $resource->destination->server;
@@ -1978,9 +1982,9 @@ function generateEnvValue(string $command, ?Service $service = null)
                 $signingKey = $signingKey->value;
             }
             $key = InMemory::plainText($signingKey);
-            $algorithm = new Sha256();
-            $tokenBuilder = (new Builder(new JoseEncoder(), ChainedFormatter::default()));
-            $now = new DateTimeImmutable();
+            $algorithm = new Sha256;
+            $tokenBuilder = (new Builder(new JoseEncoder, ChainedFormatter::default()));
+            $now = new DateTimeImmutable;
             $now = $now->setTime($now->format('H'), $now->format('i'));
             $token = $tokenBuilder
                 ->issuedBy('supabase')
@@ -1998,9 +2002,9 @@ function generateEnvValue(string $command, ?Service $service = null)
                 $signingKey = $signingKey->value;
             }
             $key = InMemory::plainText($signingKey);
-            $algorithm = new Sha256();
-            $tokenBuilder = (new Builder(new JoseEncoder(), ChainedFormatter::default()));
-            $now = new DateTimeImmutable();
+            $algorithm = new Sha256;
+            $tokenBuilder = (new Builder(new JoseEncoder, ChainedFormatter::default()));
+            $now = new DateTimeImmutable;
             $now = $now->setTime($now->format('H'), $now->format('i'));
             $token = $tokenBuilder
                 ->issuedBy('supabase')
@@ -2057,7 +2061,7 @@ function validate_dns_entry(string $fqdn, Server $server)
         $ip = $server->ip;
     }
     $found_matching_ip = false;
-    $type = \PurplePixie\PhpDns\DNSTypes::NAME_A;
+    $type = DNSTypes::NAME_A;
     foreach ($dns_servers as $dns_server) {
         try {
             ray("Checking $host on $dns_server");
@@ -2082,7 +2086,7 @@ function validate_dns_entry(string $fqdn, Server $server)
                     }
                 }
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
         }
     }
     ray("Found match: $found_matching_ip");
@@ -2116,7 +2120,7 @@ function check_domain_usage(ServiceApplication|Application|null $resource = null
     } elseif ($domain) {
         $domains = collect($domain);
     } else {
-        throw new \RuntimeException('No resource or FQDN provided.');
+        throw new RuntimeException('No resource or FQDN provided.');
     }
     $domains = $domains->map(function ($domain) {
         if (str($domain)->endsWith('/')) {
@@ -2136,10 +2140,10 @@ function check_domain_usage(ServiceApplication|Application|null $resource = null
             if ($domains->contains($naked_domain)) {
                 if (data_get($resource, 'uuid')) {
                     if ($resource->uuid !== $app->uuid) {
-                        throw new \RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
+                        throw new RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
                     }
                 } elseif ($domain) {
-                    throw new \RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
+                    throw new RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
                 }
             }
         }
@@ -2155,10 +2159,10 @@ function check_domain_usage(ServiceApplication|Application|null $resource = null
             if ($domains->contains($naked_domain)) {
                 if (data_get($resource, 'uuid')) {
                     if ($resource->uuid !== $app->uuid) {
-                        throw new \RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
+                        throw new RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
                     }
                 } elseif ($domain) {
-                    throw new \RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
+                    throw new RuntimeException("Domain $naked_domain is already in use by another resource called: <br><br>{$app->name}.");
                 }
             }
         }
@@ -2172,7 +2176,7 @@ function check_domain_usage(ServiceApplication|Application|null $resource = null
             }
             $naked_domain = str($domain)->value();
             if ($domains->contains($naked_domain)) {
-                throw new \RuntimeException("Domain $naked_domain is already in use by this Coolify instance.");
+                throw new RuntimeException("Domain $naked_domain is already in use by this Coolify instance.");
             }
         }
     }
@@ -2266,7 +2270,7 @@ function get_public_ips()
             }
             $settings->update(['public_ipv6' => $ipv6]);
         }
-    } catch (\Throwable $e) {
+    } catch (Throwable $e) {
         echo "Error: {$e->getMessage()}\n";
     }
 }
